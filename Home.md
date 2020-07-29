@@ -2,6 +2,7 @@ Here is my mixed approach pipeline utilizing novel and published software in ord
 
 First: Problems with metagenomics, DON'T skip this!
 https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/wiki/Metagenomics-is-Borked
+
 Then I'll cover:
 1. Assembly: https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/wiki/Assembly
 2. Contig-level gene analysis
