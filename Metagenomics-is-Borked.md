@@ -1,6 +1,6 @@
 <img src="https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/blob/master/The_Problem_With_Meta-omics.png" height="400" width="520">
 
-## Metagenomics is Borked.
+## Problems in the pipelines.
 After our lab dissolved, I started new contract work on human scalp samples, which had very reduced species/genus diversity but VERY high strain heterogenity. I'm not a glutton for punishment, I tried a variety of pipelines and software and at the end ... 6 bins. Yep. Billions of reads and only 6 bins. Having come from working on psoriasis, I KNEW the skin should have WAY more than 6 bins/species. 
 
 ### 1. ALL assemblers are wrong.
