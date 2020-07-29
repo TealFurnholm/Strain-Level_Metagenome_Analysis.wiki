@@ -1,7 +1,7 @@
 Here is my mixed approach pipeline utilizing novel and published software in order to get the most accurate results and highest quality bins as possible.
 
 First: Problems with metagenomics, DON'T skip this!
-
+https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/wiki/Metagenomics-is-Borked
 Then I'll cover:
 1. Assembly: https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/wiki/Assembly
 2. Contig-level gene analysis
