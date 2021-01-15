@@ -81,9 +81,5 @@ If you are interested in capture more rare species do a co-assembly. I highly re
 
 
 ### Merge assemblies:
-Overlap contigs:
-
-### Then co-assembly:
-- MetaSpades: I did the tests, metaspades gives the most genes best outcomes and the literature backs me up (https://academic.oup.com/bib/article/21/3/777/5371422).
-
-
+#dig into Alpena folder not jupyter to grab latest script and commands
+#perl Merge_overlap.pl 
