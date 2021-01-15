@@ -39,10 +39,10 @@ Now you have high quality reads for your assembly step.<br>
 * NOTE1: _do not use these reads for read depth or expression/quantification_. Use your trimmed or raw reads.
 * NOTE2: _do not normalized read depth_ - it worsens the assembly outcome. If you have lots of read depth, just split the files into 50 million read chunks. I have a script that will combine-merge the assemblies afterwards.
  
-### Next you do single-sample assembly:
+## Next you do single-sample assembly:
 Each software and even different settings outputs may contain thousands of different genes. I've tested a variety of settings and software and the two I've chosen seemed to give the top results for both environmental (lake) and human (skin) microbiomes. MetaSpades is slow, needs plenty of cores, and if your read number is very large (100's of millions) it may stall out. If that is so, see Note #2 (above).
 
-#### Run the assembly:
+### Run the assemblers:
 * METASPADES v3.13.0
 >     while read i; 
 >         do comics spades --meta --threads 40 \
@@ -80,6 +80,7 @@ If you are interested in capture more rare species do a co-assembly. I highly re
 >     cp TYPE_A_COA_METASPADES/contigs.fasta TYPE_A_COA_CONTIGS.fasta; 
 
 
-### Merge assemblies:
+## Finally Merge The Assemblies:
 #dig into Alpena folder not jupyter to grab latest script and commands
+#explain how to use for just recombining split samples
 #perl Merge_overlap.pl 
