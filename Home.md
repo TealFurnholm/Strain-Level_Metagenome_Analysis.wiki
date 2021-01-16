@@ -1,4 +1,4 @@
-Here is my mixed approach pipeline utilizing novel and published software in order to get the most accurate results and highest quality bins as possible.
+### Here is my mixed approach pipeline utilizing novel and published software in order to get the most accurate results and highest quality bins as possible.
 
 The process is going to feel familiar if you've done metagenomic analysis before:
 1. Assembly: https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/wiki/Assembly
