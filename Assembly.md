@@ -59,9 +59,16 @@ Each software and even different settings outputs may contain thousands of diffe
 >             -o ${i}_CNHNR_MEGAHIT_NOLOCAL;
 >     done < file_list.txt
 
+
+## Finally Merge The Assemblies:
+#dig into Alpena folder not jupyter to grab latest script and commands
+#explain how to use for just recombining split samples
+#perl Merge_overlap.pl 
+
+
+## Next do a co-assembly:
 If you are interested in capture more rare species do a co-assembly. I highly recommend you do a co-assembly per sample type, ex. combine healthy gut samples and assemble, combine diabetes gut samples and assemble. Assemblies suffer from lots of fragmentation due to similar strains, and it is better to not mix healthy and sick strains, which will 1. end up in the same bin later and 2. cause shorter contigs/fewer total genes.
 
-### Next do a co-assembly:
 * While MegaHit is much faster, but it performs poorly with co-assemblies compared to metaspades (get it right now before you put a ton of time into this!). The literature backs this up: https://academic.oup.com/bib/article/21/3/777/5371422
 * You'll note for the co-assembly I do normalize read depth - you have to at this point because of sheer read redundancy and size.
 * Put each condition's sample names into a file (eg. TYPE_A_SAMPS.txt) as before, change this file name (eg TYPE_A) in the code blocks below <br>
@@ -78,9 +85,3 @@ If you are interested in capture more rare species do a co-assembly. I highly re
 * Assemble
 >     comics spades --meta --threads 40 --pe1-1 TYPE_A_1_NORM.fastq.gz --pe1-2 TYPE_A_2_NORM.fastq.gz -o TYPE_A_COA_METASPADES;
 >     cp TYPE_A_COA_METASPADES/contigs.fasta TYPE_A_COA_CONTIGS.fasta; 
-
-
-## Finally Merge The Assemblies:
-#dig into Alpena folder not jupyter to grab latest script and commands
-#explain how to use for just recombining split samples
-#perl Merge_overlap.pl 
