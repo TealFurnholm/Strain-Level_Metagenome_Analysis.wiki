@@ -27,7 +27,7 @@
 >           out1=${i}_1_cleaned_paired.fastq.gz out2=${i}_2_cleaned_paired.fastq.gz;
 >           
 >           #remove low entropy
->           perl RemovePolyPairs.pl ${i}_1_CNH.fastq.gz ${i}_2_CNH.fastq.gz;
+>           perl RemovePolyPairs.pl ${i}_1_CNH.fastq.gz ${i}_2_CNH.fastq.gz ${i}_1_CNHNR.fastq ${i}_2_CNHNR.fastq;
 >           gzip ${i}_1_CNHNR.fastq;
 >           gzip ${i}_2_CNHNR.fastq;
 > 
