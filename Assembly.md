@@ -48,7 +48,8 @@ Each software and even different settings outputs may contain thousands of diffe
 >         do comics spades --meta --threads 40 \
 >         --pe1-1 ./CLEAN_READS/${i}_1_CNHNR.fastq.gz \
 >         --pe1-2 ./CLEAN_READS/${i}_2_CNHNR.fastq.gz \
->         -o ${i}_1_CNHNR_METASPADES; 
+>         -o ${i}_CNHNR_METASPADES; 
+>         cp ${i}_CNHNR_METASPADES/contigs.fasta ${i}_MS_contigs.fasta;
 >     done < file_list.txt
 
 * MEGAHIT v1.1.3
@@ -57,25 +58,22 @@ Each software and even different settings outputs may contain thousands of diffe
 >             -1 ./CLEAN_READS/${i}_1_CNHNR.fastq.gz \
 >             -2 ./CLEAN_READS/${i}_2_CNHNR.fastq.gz \
 >             -o ${i}_CNHNR_MEGAHIT_NOLOCAL;
+>             cp ${i}_CNHNR_MEGAHIT_NOLOCAL/final.contigs.fa ${i}_MH_contigs.fasta;
 >     done < file_list.txt
 
 
 ### Merge The 2 Assemblies:
-> *    concatenate each sample's 2 assemblies (might use a while or for loop if you have a bunch of samples) <br>
->     `cat [your contig file names no brackets or commas] > multi_assembly_contigs.fasta`
-
 BBtools "dedupe" has bugs, so you have to run as below to get the contigs to match name/order in the graph.dot files
-> *    first remove containments and duplicates at a high stringency 99.5% ID
-> >    `comics dedupe in=multi_assembly_contigs.fasta out=MHMSDD_CONTIGS.fasta tuc mid=99.9 minscaf=200 rnc=f ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=t mo=200 numaffixmaps=3 dot=graph1.dot overwrite=t`
-> *    now run with low stringency (allows <= 10nt indels) and let it correct overlap
-> >    `comics dedupe in=MHMSDD_CONTIGS.fasta out=dedup2.fasta tuc e=10 rnc=t ngn=t fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=f mo=200 numaffixmaps=3 dot=graph2.dot overwrite=t`
-> *    now run again rename clusters with corrected and ordered overlaps
-> >    `comics dedupe in=dedup2.fasta out=dedup3.fasta tuc e=10 rnc=t numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph3.dot overwrite=t`
-> *    now run again without rename and ordered so graph.dot file matches
-> >    `comics dedupe in=dedup3.fasta out=dedup4.fasta tuc e=10 renameclusters=f numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph4.dot overwrite=t`
-> *    finally run the merge-overlap perl script - be patient
-> >    `perl Contig_Merge-Overlap.pl`
-> >    https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/blob/master/Contig_Merge-Overlap.pl 
+Get the perl script: https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/blob/master/Contig_Merge-Overlap.pl 
+
+>     while read i; 
+>         do cat ${i}_MS_contigs.fasta ${i}_MH_contigs.fasta > multi_assembly_contigs.fasta;
+>         comics dedupe in=multi_assembly_contigs.fasta out=MHMSDD_CONTIGS.fasta tuc mid=99.9 minscaf=200 rnc=f ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=t mo=200 numaffixmaps=3 dot=graph1.dot overwrite=t;
+>         comics dedupe in=MHMSDD_CONTIGS.fasta out=dedup2.fasta tuc e=10 rnc=t ngn=t fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=f mo=200 numaffixmaps=3 dot=graph2.dot overwrite=t;
+>         comics dedupe in=dedup2.fasta out=dedup3.fasta tuc e=10 rnc=t numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph3.dot overwrite=t;
+>         comics dedupe in=dedup3.fasta out=dedup4.fasta tuc e=10 renameclusters=f numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph4.dot overwrite=t;
+>         perl Contig_Merge-Overlap.pl ${i};
+>     done < file_list.txt
 
 
 # Last Do Co-Assembly:
