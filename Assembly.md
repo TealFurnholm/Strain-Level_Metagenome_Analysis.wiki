@@ -61,7 +61,7 @@ Each software and even different settings outputs may contain thousands of diffe
 
 
 ### Merge The 2 Assemblies:
-> *    concatenate each sample's 2 assemblies (might use a while or for loop if you have a bunch of samples)
+> *    concatenate each sample's 2 assemblies (might use a while or for loop if you have a bunch of samples) <br>
 >     `cat [your contig file names no brackets or commas] > multi_assembly_contigs.fasta`
 
 BBtools "dedupe" has bugs, so you have to run as below to get the contigs to match name/order in the graph.dot files
