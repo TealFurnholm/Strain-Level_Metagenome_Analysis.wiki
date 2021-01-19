@@ -73,6 +73,8 @@ Get the perl script: https://github.com/TealFurnholm/Teals_Strain-Level_Metageno
 >         comics dedupe in=dedup2.fasta out=dedup3.fasta tuc e=10 rnc=t numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph3.dot overwrite=t;
 >         comics dedupe in=dedup3.fasta out=dedup4.fasta tuc e=10 renameclusters=f numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph4.dot overwrite=t;
 >         perl Contig_Merge-Overlap.pl ${i};
+>         comics dedupe in=${i}_MERGED_CONTIGS.fa out=${i}_MERGED_CONTIGS_DD.fa tuc mid=99.9 minscaf=200;
+>         mv ${i}_MERGED_CONTIGS_DD.fa ${i}_MERGED_CONTIGS.fa;
 >     done < file_list.txt
 
 
