@@ -9,15 +9,18 @@ Running MEC with multimapped reads revealed the largest number of misassemblies 
 >         samtools view -bShu ${i}_MERGED_CONTIGS_DD.sam | samtools sort -m 97G -@ 3 - ${i}_MERGED_CONTIGS_DD_sorted; samtools index ${i}_MERGED_CONTIGS_DD_sorted.bam;
 >         rm ${i}_MERGED_CONTIGS_DD.sam;
 >     done < file_list.txt;
-### Run MEC 
+### Analyze the contigs 
 >     cd MEC/src
 >     while read i;
 >         comics python mec.py -bam ../../${i}_MERGED_CONTIGS_DD_sorted.bam -i ../../${i}_MERGED_CONTIGS_DD.fa -o ../../${i}_MERGED_CONTIGS_COR.fasta
+>         comics prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fasta -d ${i}_MERGED_CONTIGS_COR_GENES.fna
+>         comics diamond blastx --query-cover 50 --top 0.5 --threads 40 --strand both -d URDB_PROT_REF.dmnd -q ${i}_MERGED_CONTIGS_COR_GENES.fna -o ${i}_GENESvsURDB.m8 -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp
+
+
 >     done < file_list.txt;
 
 
-2. Get the genes
-2. Align genes to Universal Database
+# in perl script
 3. Identify the origin (lowest common ancestor - because orthology) of each contig
 4. Construct a whole community quantitative phylogeny
 5. Remove residual human contigs
