@@ -63,7 +63,7 @@ Each software and even different settings outputs may contain thousands of diffe
 
 
 ### Merge The 2 Assemblies:
-BBtools "dedupe" has bugs, so you have to run as below to get the contigs to match name/order in the graph.dot files
+BBtools "dedupe" has bugs, so you have to run as below to get the contigs to match name/order in the graph.dot files.<br>
 Get the perl script: https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/blob/master/Contig_Merge-Overlap.pl 
 
 >     while read i; 
