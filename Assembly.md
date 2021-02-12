@@ -1,16 +1,20 @@
 # First you need to QC your reads: trim, remove human, remove low entropy
 ### Prep and download
-> ** You should be doing this in a unix/linux shell environment, not Windows, unless you want to install a VM
-> 1. Download the latest "ALL" version of the human genome .fasta: ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_36/GRCh38.p13.genome.fa.gz
-> 2. Install bbtools, perl, and trimmomatic
-> 3. Format your files so the names have forward as 1 and reverse as 2, examples: 
->> - Control_T0_1.fastq and Control_T0_2.fastq
->> - Toxin_Day5_1.fastq.gz and Toxin_Day5_2.fastq.gz
-> 4. LIST the sample names only (Control_T0 and Toxin_Day5 from above) in a simple text file save as "file_list.txt"
+ ** You should be doing this in a unix/linux shell environment, not Windows, unless you want to install a VM
+ * If you don't already have them on your system, install bbtools, perl, megahit, metaspades, and trimmomatic
+ * Format your files so the names have forward as 1 and reverse as 2, examples: 
+   - Control_T0_1.fastq and Control_T0_2.fastq
+   - Toxin_Day5_1.fastq.gz and Toxin_Day5_2.fastq.gz
+ * LIST the sample names only (Control_T0 and Toxin_Day5 from above) in a simple text file save as "file_list.txt"
+>     #example
+>     ls *_1.fastq.gz > file_list.txt;
+>     perl -p -i -e 's/\_.*//g' file_list.txt;`
+
 
 ### Run the QC loop - goes sample by sample
 ** adjust the trim parameters as needed
 `
+>     wget ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_36/GRCh38.p13.genome.fa.gz
 >     while read i;
 > 
 >           do echo -n "doing $i ";
