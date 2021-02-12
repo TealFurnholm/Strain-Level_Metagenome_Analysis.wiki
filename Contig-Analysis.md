@@ -10,17 +10,21 @@ Running MEC with multimapped reads revealed the largest number of misassemblies 
 >         rm ${i}_MERGED_CONTIGS_DD.sam;
 >     done < file_list.txt;
 ### Analyze the contigs 
+Put this perl script in the folder with your contigs: https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/blob/master/AnnotateContigsB.pl
 >     cd MEC/src
 >     while read i;
->         comics python mec.py -bam ../../${i}_MERGED_CONTIGS_DD_sorted.bam -i ../../${i}_MERGED_CONTIGS_DD.fa -o ../../${i}_MERGED_CONTIGS_COR.fasta
->         comics prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fasta -d ${i}_MERGED_CONTIGS_COR_GENES.fna
->         comics diamond blastx --query-cover 50 --top 0.5 --threads 40 --strand both -d URDB_PROT_REF.dmnd -q ${i}_MERGED_CONTIGS_COR_GENES.fna -o ${i}_GENESvsURDB.m8 -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp
-
-
+>         comics python mec.py -bam ../../${i}_MERGED_CONTIGS_DD_sorted.bam -i ../../${i}_MERGED_CONTIGS_DD.fa -o ../../${i}_MERGED_CONTIGS_COR.fasta;
+>         cd ../../;
+>         comics prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fasta -d ${i}_MERGED_CONTIGS_COR_GENES.fna;
+>         comics diamond blastx --query-cover 50 --top 0.5 --threads 40 --strand both -d URDB_PROT_REF.dmnd -q ${i}_MERGED_CONTIGS_COR_GENES.fna -o ${i}_GENESvsURDB.m8 -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
+>         perl AnnotateContigsB.pl;
 >     done < file_list.txt;
 
 
-# in perl script
-3. Identify the origin (lowest common ancestor - because orthology) of each contig
-4. Construct a whole community quantitative phylogeny
-5. Remove residual human contigs
+# OUTPUTS
+Now you have the maximum information possible from your metagenome sample. Binning software causes you to lose 80% of your data.<br>
+There are 3 outputs from the perl script:
+1. CONTIG_GENE_INFO.txt: Has every gene, contig, contig cluster (overlapping contigs: from merging process), gene info & functions, gene, contig, and cluster phylogeny/LCA
+2. SAMPLE_X.cyto: Contains the summary of the detected gene phylogenies in the sample, input for Cytoscape software to see the community tree & do quantitative comparisons between samples
+3. SAMPLE_X_funcs.txt: Contains the summary of every function detected from all the genes, input for: https://github.com/TealFurnholm/-Omic_Functional_Analysis
+
