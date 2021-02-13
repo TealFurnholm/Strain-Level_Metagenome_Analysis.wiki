@@ -47,18 +47,6 @@ Now you have high quality reads for your assembly step.<br>
 * NOTE1: _do not use these reads for read depth or expression/quantification_. Use your trimmed or raw reads.
 * NOTE2: _do not normalized read depth_ - it worsens the assembly outcome. If you have lots of read depth, just split the files into 50 million read chunks. I have a script that will combine-merge the assemblies afterwards.
  
-# Do Read Community Analysis
-### Deduplicate All Reads
-`comics dedupe in=ALL_CNHNR_READS.fastq out=ALL_TNHNR_READS_DD4MUSCATO.fastq`
-### Align Reads To The Universal Reference Gene Database
-This will grab all potential gene matches from the universal database so you can use later (faster).
-`comics diamond blastx \
--d /geomicro/data2/tealfurn/MUSCATO/URDB_PROT_REF.dmnd \
--q ALL_TNHNR_READS_DD4MUSCATO.fastq \
--o ALL_TNHNR_READSvsURDB.m8 \
---top 1 --threads 40 --id 93 --strand both \
--f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp`
-
 # Next Do Single-Sample Assembly:
 Each software and even different settings outputs may contain thousands of different genes. I've tested a variety of settings and software and the two I've chosen seemed to give the top results for both environmental (lake) and human (skin) microbiomes. MetaSpades is slow, needs plenty of cores, and if your read number is very large (100's of millions) it may stall out. If that is so, see Note #2 (above).
 
