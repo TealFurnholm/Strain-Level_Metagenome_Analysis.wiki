@@ -4,8 +4,8 @@
  ** You should be doing this in a unix/linux shell environment, not Windows, unless you want to install a VM
  * If you don't already have them on your system, install bbtools, perl, megahit, metaspades, and trimmomatic
  * Format your files so the names have forward as 1 and reverse as 2, examples: 
-   - Control_T0_1.fastq and Control_T0_2.fastq
-   - Toxin_Day5_1.fastq.gz and Toxin_Day5_2.fastq.gz
+   - Control_T0_fwd.fastq and Control_T0_rev.fastq
+   - Toxin_Day5_fwd.fastq.gz and Toxin_Day5_rev.fastq.gz
  * Get the human genome (even if you have environmental metagenome!!!)
 >     wget ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_36/GRCh38.p13.genome.fa.gz
  * LIST the sample names only (Control_T0 and Toxin_Day5 from above) in a simple text file save as "file_list.txt"
