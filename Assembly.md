@@ -31,7 +31,7 @@ Split up the files to ~50M reads per file (eg. with the "split" command), and pu
 >           ${i}_T_fwd.fastq.gz ${i}_TUNP_fwd.fastq.gz \
 >           ${i}_T_rev.fastq.gz ${i}_TUNP_rev.fastq.gz \
 >           ILLUMINACLIP:TruSeq3-PE.fa:2:30:10:1:true LEADING:3 TRAILING:3 MINLEN:50;
-
+>            
 >           #remove human
 >           comics bbmap minid=0.90 ref=GRCh38.p13.genome.fa.gz statsfile=${i}_mapNH.log \
 >           in1=${i}_T_fwd.fastq.gz in2=${i}_T_rev.fastq.gz \
