@@ -19,3 +19,5 @@ The process is going to feel familiar if you've done metagenomic analysis before
    - quast: http://quast.sourceforge.net/quast
    - metabat: https://bitbucket.org/berkeleylab/metabat/src/master/
  * You'll also need to grab all the scripts and template files: https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/archive/master.zip
+ * Get the human genome (even if you have environmental metagenome!!!)
+>     wget ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_36/GRCh38.p13.genome.fa.gz
