@@ -11,7 +11,6 @@
  * LIST the sample names only (Control_T0 and Toxin_Day5 from above) in a simple text file save as "file_list.txt"
 >     #you are only getting the sample name so only need the forward read file names in the "ls" command
 >     #add/remove the .gz from the "ls" command (below) if your samples are compressed or not
->      
 >     #example1: if your sample names end in "_for.fastq.gz" and "_rev.fastq.gz"
 >     ls *_for.fastq.gz > file_list.txt; 
 >     perl -p -i -e 's/\_for\..*//g' file_list.txt;
@@ -27,9 +26,9 @@ There are different sample sequencing strategies
 If you did deep sequencing, or if your sample has low diversity, you'll end up with lots of duplicate reads that slow things down/cause problems. You could just split up the files with the "split" linux/unix shell command and put those in your "file_list.txt", you'll be merging the contigs later, so it won't matter. <br> OR <br> You could deduplicate the reads at the start.
 
 ### Option 1: Read QC WITH Read Deduplication
-`
 >     while read i;
 >           do echo -n "doing $i ";
+>            
 >           #trim reads
 >           ** adjust the trim parameters as needed
 >           comics TrimmomaticPE -threads 40 -summary ${i}_trim.log \
@@ -58,15 +57,7 @@ If you did deep sequencing, or if your sample has low diversity, you'll end up w
 >           rm ${i}_*_TUNP_*.fastq*;
 >     done < file_list.txt;
 
-
-
-
-### Run the QC loop - goes sample by sample
-** adjust the trim parameters as needed
-`
->     while read i;
-> 
->           do echo -n "doing $i ";
+### Option 2: Read QC ONLY
 >     while read i;
 >           do echo -n "doing $i ";
 >            
@@ -80,16 +71,14 @@ If you did deep sequencing, or if your sample has low diversity, you'll end up w
 
 >           #remove human
 >           comics bbmap minid=0.90 ref=GRCh38.p13.genome.fa.gz statsfile=${i}_mapNH.log \
->           in1=${i}_1_cleaned_paired.fastq.gz in2=${i}_2_cleaned_paired.fastq.gz \
->           outu1=${i}_1_CNH.fastq.gz outu2=${i}_2_CNH.fastq.gz;
+>           in1=${i}_T_fwd.fastq.gz in2=${i}_T_rev.fastq.gz \
+>           outu1=${i}_TNH_fwd.fastq.gz outu2=${i}_TNH_rev.fastq.gz;
 >           
 >           #remove low entropy
->           perl RemovePolyPairs.pl ${i}_1_CNH.fastq.gz ${i}_2_CNH.fastq.gz ${i}_1_CNHNR.fastq ${i}_2_CNHNR.fastq;
+>           perl RemovePolyPairs.pl ${i}_TNH_fwd.fastq.gz ${i}_TNH_rev.fastq.gz 100 ${i}_TNHNR_fwd.fastq.gz ${i}_TNHNR_rev.fastq.gz;
 >           
-> 
 >           #clean-up old files
->           rm ${i}_*_TDDNR_*.fastq*;
->           rm ${i}_*_TDD_*.fastq*;
+>           rm ${i}_*_TNH_*.fastq*;
 >           rm ${i}_*_TUNP_*.fastq*;
 >     done < file_list.txt;
 
