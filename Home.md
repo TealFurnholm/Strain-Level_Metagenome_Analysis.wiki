@@ -118,9 +118,9 @@ awk -F'\t' '{print ">"$1"\n"$24}' ALL_GENES_INFO.txt > ALL_GENE_INFO.fasta;
 # ALIGN READS TO GENES AND CONTIGS (quantitative - use unmodified reads)
 while read i; do echo "doing $i"; 
 
-    bbmap t=20 ambig=all cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq rpkm=${i}_MERGED_CONTIGS_COR_GENES.rpkm;
+    bbmap t=20 ambig=all cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq rpkm=${i}_READSvsGENES.rpkm;
 
-    bbmap t=20 ambig=all 32bit=t cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_MERGED_CONTIGS_COR.fa path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq outm=SAMPLE_53600_TNHNRvsCONTIGS.sam rpkm=SAMPLE_53600_MERGED_CONTIGS.rpkm;
+    bbmap t=20 ambig=all 32bit=t cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_MERGED_CONTIGS_COR.fa path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq outm=${i}_READSvsCONTIGS.sam rpkm=${i}_READSvsCONTIGS.rpkm;
 
 done < samp_list.txt
 ```
