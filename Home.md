@@ -21,7 +21,7 @@ while read i; do echo "doing $i"; TrimmomaticPE -threads 40 -summary ${i}_trim.l
 
 #### PhiX - human - spike-in removal
 ```python
-while read i; do echo "doing $i"; bbmap in1=${i}_ddtr_fwd.fastq.gz in2=${i}_ddtr_rev.fastq.gz outu1=${i}_ddtrnh_fwd.fastq.gz outu2=${i}_ddtrnh_rev.fastq.gz t=20 ref=contaminants.fa.gz path=CONTAM_REF 1>${i}_contrem.txt 2>&1; done < samp_list.txt;
+while read i; do echo "doing $i"; bbmap.sh in1=${i}_ddtr_fwd.fastq.gz in2=${i}_ddtr_rev.fastq.gz outu1=${i}_ddtrnh_fwd.fastq.gz outu2=${i}_ddtrnh_rev.fastq.gz t=20 ref=contaminants.fa.gz path=CONTAM_REF 1>${i}_contrem.txt 2>&1; done < samp_list.txt;
 ```
 
 #### Low entropy removal
@@ -82,13 +82,13 @@ while read i; do
     echo "doing $i"; 
     
     # ALIGN READS 1 #
-    comics bbmap ref=${i}_MERGED_CONTIGS_DD.fa path=${i} t=40 ambig=rand cigar=f maxindel=100 pairlen=600 idfilter=0.999 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=${i}_ddtrnh_fwd.fastq in2=${i}_ddtrnh_rev.fastq out=${i}_MERGED_CONTIGS_DD.sam;
+    bbmap.sh ref=${i}_MERGED_CONTIGS_DD.fa path=${i} t=40 ambig=rand cigar=f maxindel=100 pairlen=600 idfilter=0.999 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=${i}_ddtrnh_fwd.fastq in2=${i}_ddtrnh_rev.fastq out=${i}_MERGED_CONTIGS_DD.sam;
     samtools view -bShu ${i}_MERGED_CONTIGS_DD.sam | samtools sort -m 97G -@ 3 - ${i}_MERGED_CONTIGS_DD_sorted; 
     samtools index ${i}_MERGED_CONTIGS_DD_sorted.bam;
     rm ${i}_MERGED_CONTIGS_DD.sam;
 
     # RUN MEC #
-    comics python mec.py -bam ${i}_MERGED_CONTIGS_DD_sorted.bam -i ${i}_MERGED_CONTIGS_DD.fa -o ${i}_MERGED_CONTIGS_COR.fasta;
+    python mec.py -bam ${i}_MERGED_CONTIGS_DD_sorted.bam -i ${i}_MERGED_CONTIGS_DD.fa -o ${i}_MERGED_CONTIGS_COR.fasta;
     rm ${i}_MERGED_CONTIGS_DD_sorted.bam;
 done < samp_list.txt
 ```
@@ -118,9 +118,9 @@ awk -F'\t' '{print ">"$1"\n"$24}' ALL_GENES_INFO.txt > ALL_GENE_INFO.fasta;
 # ALIGN READS TO GENES AND CONTIGS (quantitative - use unmodified reads)
 while read i; do echo "doing $i"; 
 
-    bbmap t=20 ambig=all cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq rpkm=${i}_READSvsGENES.rpkm;
+    bbmap.sh t=20 ambig=all cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq rpkm=${i}_READSvsGENES.rpkm;
 
-    bbmap t=20 ambig=all 32bit=t cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_MERGED_CONTIGS_COR.fa path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq outm=${i}_READSvsCONTIGS.sam rpkm=${i}_READSvsCONTIGS.rpkm;
+    bbmap.sh t=20 ambig=all 32bit=t cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_MERGED_CONTIGS_COR.fa path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq outm=${i}_READSvsCONTIGS.sam rpkm=${i}_READSvsCONTIGS.rpkm;
 
 done < samp_list.txt
 ```
