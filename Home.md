@@ -21,7 +21,7 @@ while read i; do echo "doing $i"; TrimmomaticPE -threads 40 -summary ${i}_trim.l
 
 #### PhiX - human - spike-in removal
 ```python
-while read i; do echo "doing $i"; bbmap in1=${i}_ddtr_fwd.fastq.gz in2=${i}_ddtr_rev.fastq.gz outu1=${i}_ddtrnh_fwd.fastq.gz outu2=${i}_ddtrnh_rev.fastq.gz t=20 ref=contaminants.fa.gz 1>${i}_contrem.txt 2>&1; done < samp_list.txt;
+while read i; do echo "doing $i"; bbmap in1=${i}_ddtr_fwd.fastq.gz in2=${i}_ddtr_rev.fastq.gz outu1=${i}_ddtrnh_fwd.fastq.gz outu2=${i}_ddtrnh_rev.fastq.gz t=20 ref=contaminants.fa.gz path=CONTAM_REF 1>${i}_contrem.txt 2>&1; done < samp_list.txt;
 ```
 
 #### Low entropy removal
@@ -48,23 +48,23 @@ while read i; do
     echo "doing $i"; 
 
     #concatenate and clean up contig names:
-    cat MH_${i}/final.contigs.fa MS_${i}/contigs.fasta > multi_assembly_contigs.fa
+    cat MH_${i}/final.contigs.fa MS_${i}/contigs.fasta > ${i}_multi_assembly_contigs.fa;
 
     #Using BBtools "dedupe" software
     #first remove containments and duplicates at a high stringency 99.9% ID
-    dedupe.sh in=multi_assembly_contigs.fa out=dedup1.fa tuc mid=99.9 minscaf=200 rnc=f ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=t mo=200 numaffixmaps=3 dot=graph1.dot overwrite=t
+    dedupe.sh in=${i}_multi_assembly_contigs.fa out=${i}_dedup1.fa tuc mid=99.9 minscaf=200 rnc=f ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=t mo=200 numaffixmaps=3 overwrite=t;
 
     #now run with low stringency (allows <= 10nt indels) and let it correct overlap
-    dedupe.sh in=dedup1.fa out=dedup2.fa tuc e=10 rnc=t ngn=t fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=f mo=200 numaffixmaps=3 dot=graph2.dot overwrite=t
+    dedupe.sh in=${i}_dedup1.fa out=${i}_dedup2.fa tuc e=10 rnc=t ngn=t fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=f mo=200 numaffixmaps=3 overwrite=t;
 
     #now run again rename clusters with corrected and ordered overlaps
-    dedupe.sh in=dedup2.fa out=dedup3.fa tuc e=10 rnc=t numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph3.dot overwrite=t
+    dedupe.sh in=${i}_dedup2.fa out=${i}_dedup3.fa tuc e=10 rnc=t numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 overwrite=t;
 
     #now run again without rename and ordered so graph.dot file matches
-    dedupe.sh in=dedup3.fa out=dedup4.fa tuc e=10 renameclusters=f numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=graph4.dot overwrite=t    
+    dedupe.sh in=${i}_dedup3.fa out=${i}_dedup4.fa tuc e=10 renameclusters=f numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=${i}_graph4.dot overwrite=t;
 
     #remove unneeded files
-    rm dedup1.fa dedup2.fa dedup3.fa graph1.dot graph2.dot graph3.dot
+    rm ${i}_dedup1.fa ${i}_dedup2.fa ${i}_dedup3.fa;
 
     # overlap contigs
     perl Merge_Contigs.pl ${i};
@@ -82,7 +82,7 @@ while read i; do
     echo "doing $i"; 
     
     # ALIGN READS 1 #
-    comics bbmap ref=${i}_MERGED_CONTIGS_DD.fa t=40 ambig=rand cigar=f maxindel=100 pairlen=600 idfilter=0.999 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=${i}_ddtrnh_fwd.fastq in2=${i}_ddtrnh_rev.fastq out=${i}_MERGED_CONTIGS_DD.sam;
+    comics bbmap ref=${i}_MERGED_CONTIGS_DD.fa path=${i} t=40 ambig=rand cigar=f maxindel=100 pairlen=600 idfilter=0.999 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=${i}_ddtrnh_fwd.fastq in2=${i}_ddtrnh_rev.fastq out=${i}_MERGED_CONTIGS_DD.sam;
     samtools view -bShu ${i}_MERGED_CONTIGS_DD.sam | samtools sort -m 97G -@ 3 - ${i}_MERGED_CONTIGS_DD_sorted; 
     samtools index ${i}_MERGED_CONTIGS_DD_sorted.bam;
     rm ${i}_MERGED_CONTIGS_DD.sam;
@@ -98,7 +98,7 @@ done < samp_list.txt
 ## 3. Assembly Analysis
 #### Gene prediction
 ```python
-while read i; do echo "doing $i"; comics prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fa -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; done < samp_list.txt
+while read i; do echo "doing $i"; prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fa -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; done < samp_list.txt
 ```
 
 #### Gene annotation
@@ -118,11 +118,13 @@ awk -F'\t' '{print ">"$1"\n"$24}' ALL_GENES_INFO.txt > ALL_GENE_INFO.fasta;
 # ALIGN READS TO GENES AND CONTIGS (quantitative - use unmodified reads)
 while read i; do echo "doing $i"; 
 
-    bbmap t=20 ambig=all cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna in1=${i}_fwd.fastq in2=${i}_rev.fastq rpkm=${i}_MERGED_CONTIGS_COR_GENES.rpkm;
+    bbmap t=20 ambig=all cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq rpkm=${i}_MERGED_CONTIGS_COR_GENES.rpkm;
 
-    bbmap t=20 ambig=all 32bit=t cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_MERGED_CONTIGS_COR.fa in1=${i}_fwd.fastq in2=${i}_rev.fastq outm=SAMPLE_53600_TNHNRvsCONTIGS.sam rpkm=SAMPLE_53600_MERGED_CONTIGS.rpkm;
+    bbmap t=20 ambig=all 32bit=t cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_MERGED_CONTIGS_COR.fa path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq outm=SAMPLE_53600_TNHNRvsCONTIGS.sam rpkm=SAMPLE_53600_MERGED_CONTIGS.rpkm;
 
 done < samp_list.txt
 ```
+
+
 
 
