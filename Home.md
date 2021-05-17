@@ -11,7 +11,7 @@ If you are looking for a publication for reassurance that I'm not leading you as
 ## 1. Read QC
 #### Deduplication
 ```python
-while read i; do echo "doing $i"; perl DedupPairs.pl ${i}_fwd.fastq ${i}_rev.fastq ${i}_dd_fwd.fastq.gz ${i}_dd_rev.fastq.gz; done < samp_list.txt
+while read i; do echo "doing $i"; perl DedupPairs.pl ${i}_fwd.fastq ${i}_rev.fastq ${i}_dd_fwd.fastq.gz ${i}_dd_rev.fastq.gz; done < samp_list.txt;
 ```
 
 #### Adapter removal
@@ -34,12 +34,12 @@ while read i; do echo "doing $i"; perl RemovePolyPairs.pl ${i}_ddtrnh_fwd.fastq.
 ## 2. Double Read Assembly
 #### Metaspades
 ```python
-while read i; do echo "doing $i"; metaspades -t 40 -m 1500 -o MS_${i} -1 ${i}_ddtrnhnp_fwd.fastq.gz -2 ${i}_ddtrnhnp_rev.fastq.gz; done < samp_list2.txt
+while read i; do echo "doing $i"; metaspades -t 40 -m 1500 -o MS_${i} -1 ${i}_ddtrnhnp_fwd.fastq.gz -2 ${i}_ddtrnhnp_rev.fastq.gz; done < samp_list.txt
 ```
 
 #### Megahit
 ```python
-while read i; do echo "doing $i"; megahit -t 20 --presets meta-sensitive -1 ${i}_ddtrnhnp_fwd.fastq.gz -2 ${i}_ddtrnhnp_rev.fastq.gz -o MH_${i}; done < samp_list2.txt
+while read i; do echo "doing $i"; megahit -t 20 --presets meta-sensitive -1 ${i}_ddtrnhnp_fwd.fastq.gz -2 ${i}_ddtrnhnp_rev.fastq.gz -o MH_${i}; done < samp_list.txt
 ```
 
 #### Merge-Overlap Contigs
@@ -71,7 +71,7 @@ while read i; do
 
     #dedupe the output
     dedupe.sh in=${i}_MERGED_CONTIGS.fa out=${i}_MERGED_CONTIGS_DD.fa tuc mid=99.9 minscaf=200;
-done < samp_list.txt
+done < samp_list.txt;
 ```
 
 #### Contig Alignment and Correction
@@ -90,7 +90,7 @@ while read i; do
     # RUN MEC #
     python mec.py -bam ${i}_MERGED_CONTIGS_DD_sorted.bam -i ${i}_MERGED_CONTIGS_DD.fa -o ${i}_MERGED_CONTIGS_COR.fasta;
     rm ${i}_MERGED_CONTIGS_DD_sorted.bam;
-done < samp_list.txt
+done < samp_list.txt;
 ```
 
 <br>
@@ -98,7 +98,7 @@ done < samp_list.txt
 ## 3. Assembly Analysis
 #### Gene prediction
 ```python
-while read i; do echo "doing $i"; prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fa -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; done < samp_list.txt
+while read i; do echo "doing $i"; prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fa -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; done < samp_list.txt;
 ```
 
 #### Gene annotation
