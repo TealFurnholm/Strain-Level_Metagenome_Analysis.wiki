@@ -16,7 +16,7 @@ Contigs represent the maximum information you'll get from your sequencing data. 
           - get the nearest model: the closest taxonomic rank [eg family, genus, species] with 10+ annotated sequenced strain genomes
           - compare bin functions to the model (completeness and contamination of bin)
 
-## How?
+## How? Use the AnalyzeContigs.pl script
 #### First, input all the different data:
 * Input gene predictions (prodigal): gene length, gene start on contig, gene %GC, is a partial (off the end of contig) or complete
 * Input gene rpkm and read depth
@@ -25,9 +25,7 @@ Contigs represent the maximum information you'll get from your sequencing data. 
 * Input taxonomy database and function names
 
 #### Second, removing false discovery
-Once you align your genes to a universal reference database (URD) using Diamond, the matches must first be refined and analyzed using the AnalyzeContigs.pl script. 
-<br>
-**Any hits that are <40% protein identity or <70% length coverage are tossed**. Gene score are then calculated for the remaining gene-URD hits = %identity x %coverage [max score: 100% x 100% = 10000]. **All protein hits that have scores >= top score * 0.9 (ie scores within 90% of the top score) are kept**. Why not just keep the top score?! Well first because assemblers merge/remove snips and bubbles and trim shorter branches - so even if the hit isn't the obvious best match doesn't mean it isn't a true match (not false discovery). And second because the top hit for a single gene with multiple ortholog hits may not be the best/actual top organism (keep reading! ..). 
+Once you align your genes to a universal reference database (URD) using Diamond, the matches must first be refined and analyzed. **Any hits that are <40% protein identity or <70% length coverage are tossed**. Gene score are then calculated for the remaining gene-URD hits = %identity x %coverage [max score: 100% x 100% = 10000]. **All protein hits that have scores >= top score * 0.9 (ie scores within 90% of the top score) are kept**. Why not just keep the top score?! Well first because assemblers merge/remove snips and bubbles and trim shorter branches - so even if the hit isn't the obvious best match doesn't mean it isn't a true match (not false discovery). And second because the top hit for a single gene with multiple ortholog hits may not be the best/actual top organism (keep reading! ..). 
 <p> 
 The AnalyzeContigs.pl script then creates a pool of all assembly genes and identify which genes have only a single hit to the URD (unique hits). It takes all the unique URD hits, keeps the source organisms from the unique hits, and removes all the genes with hits to the unique organisms from the pool. Then only genes with organisms with no unique hits (only URD orthologs) remain in the pool. The script then sorts organisms descending order by the sum of their total gene scores (most closely related to the strain in the sample), and assigns/removes genes from the pool, organism after organism, until no genes are left in the pool. All the residual detected organisms are low scoring and have no unique genes = they and their URD hits are tossed from the assembly genes. **Now only the minimum number of top scoring and/or unique organisms to best explain the data are kept.**
 
