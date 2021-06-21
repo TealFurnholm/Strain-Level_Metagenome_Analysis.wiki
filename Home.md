@@ -98,13 +98,21 @@ done < samp_list.txt;
 ## 3. Assembly Analysis
 #### Gene prediction
 ```python
-while read i; do echo "doing $i"; prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fa -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; done < samp_list.txt;
+while read i; do echo "doing $i"; 
+    prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fasta -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; 
+    comics bbmap t=20 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=../${i}_dd_fwd.fastq.gz in2=../${i}_dd_rev.fastq.gz rpkm=${i}_READSvsGENES.rpkm 1>>${i}_readmapping.log 2>&1;
+    comics bbmap t=20 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t 32bit=t ref=${i}_MERGED_CONTIGS_COR.fasta path=${i} in1=../${i}_dd_fwd.fastq.gz in2=../${i}_dd_rev.fastq.gz outm=${i}_READSvsCONTIGS.sam rpkm=${i}_READSvsCONTIGS.rpkm 1>>${i}_readmapping.log 2>&1;
+#COMPRESS SAM FILE FOR LATER RE-ASSEMBLY
+    gzip ${i}_READSvsCONTIGS.sam;
+done < samp_list.txt;
 ```
 
 #### Gene annotation
 ```python
-#ALIGN GENES TO URDB
-while read i; do echo "doing $i"; diamond blastx -d URDB_PROT_REF.dmnd -q ${i}_GENES.fna -o ${i}_GENES.m8 --query-cover 50 --top 0.5 --threads 40 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp; done < samp_list.txt;
+while read i; do echo "doing $i"; 
+    comics diamond blastx -d /geomicro/data2/tealfurn/URDB/UNIPROT/uniref100.dmnd -q ${i}_GENES.fna -o ${i}_GENES.m8 --query-cover 50 --top 0.5 --threads 20 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
+    grep -oP "^\S+" ${i}_GENES.m8 | sort -u >> ALL_GENES_LIST.txt; 
+done < samp_list.txt;
 
 #GET GENE INFO FROM URDB
 #** I just create a single GENE_LIST for all my samples as a subset from my universal database, so I don't have dozens of HUGE gene info files.
