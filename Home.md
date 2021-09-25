@@ -9,30 +9,38 @@ If you are looking for a publication for reassurance that I'm not leading you as
 
 # DOWNLOAD TOOLS
 #download bbtools
+```python
 cd ~
 wget https://sourceforge.net/projects/bbmap/files/BBMap_38.91.tar.gz;
 tar -zxvf BBMap_38.91.tar.gz;
+```
 
 #download spades
+```python
 wget https://github.com/ablab/spades/releases/download/v3.15.3/SPAdes-3.15.3-Linux.tar.gz;
 tar -xzf SPAdes-3.15.3-Linux.tar.gz;
 mv SPAdes-3.15.3-Linux/ SPADES/
+```
 
 #download megahit
+```python
 wget https://github.com/voutcn/megahit/releases/download/v1.2.9/MEGAHIT-1.2.9-Linux-x86_64-static.tar.gz
 tar zvxf MEGAHIT-1.2.9-Linux-x86_64-static.tar.gz
 mv MEGAHIT-1.2.9-Linux-x86_64-static/ MEGAHIT/
+```
 
 #download diamond
+```python
 wget http://github.com/bbuchfink/diamond/releases/download/v2.0.11/diamond-linux64.tar.gz
 tar xzf diamond-linux64.tar.gz
+```
 
 ## 1. Read QC
 #### Deduplication
 ```python
 while read i; 
     do echo "doing $i";
-    echo "rename files to standart";
+    echo "rename files to standard";
     cp ${i}_R1_*.gz ${i}_fwd.fq.gz;
     cp ${i}_R2_*.gz ${i}_rev.fq.gz;
     ~/bbmap/dedupe.sh in1=${i}_fwd.fq.gz in2=${i}_rev.fq.gz out=${i}_BBDD_IL.fq.gz 1>${i}_dedup.log 2>&1;
@@ -148,9 +156,14 @@ done < samp_list.txt;
 
 
 # GENE ANNOTATION
+You will need to create the Reference Databases found here:
+* https://github.com/TealFurnholm/Universal-Taxonomy-Database
+* https://github.com/TealFurnholm/Universal_Biological_Functions_Database
+* https://github.com/TealFurnholm/Universal_Microbiomics_Alignment_Database
+
 ```python
 while read i; do echo "doing $i"; 
-    ~/diamond blastp -d /geomicro/data2/tealfurn/URDB/UNIPROT/UNIREF100_SEP_2021.dmnd -q ${i}_PROTEINS.faa -o ${i}_PROTS.m8 --un ${i}_PROTS_NA.faa --query-cover 50 --top 0.5 --threads 10 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
+    ~/diamond blastp -d UNIREF100_[month]_[year].dmnd -q ${i}_PROTEINS.faa -o ${i}_PROTS.m8 --un ${i}_PROTS_NA.faa --query-cover 50 --top 0.5 --threads 10 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
 done < samp_list.txt;
 ```
 
