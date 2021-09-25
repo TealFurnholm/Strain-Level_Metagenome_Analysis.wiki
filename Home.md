@@ -7,26 +7,57 @@ If you are looking for a publication for reassurance that I'm not leading you as
 #### ** I personally prefer not to have it all just going in a single big loop, but you can combine all the individual steps into a single while loop and "set it and forget it".
 <br>
 
+# DOWNLOAD TOOLS
+#download bbtools
+cd ~
+wget https://sourceforge.net/projects/bbmap/files/BBMap_38.91.tar.gz;
+tar -zxvf BBMap_38.91.tar.gz;
+
+#download spades
+wget https://github.com/ablab/spades/releases/download/v3.15.3/SPAdes-3.15.3-Linux.tar.gz;
+tar -xzf SPAdes-3.15.3-Linux.tar.gz;
+mv SPAdes-3.15.3-Linux/ SPADES/
+
+#download megahit
+wget https://github.com/voutcn/megahit/releases/download/v1.2.9/MEGAHIT-1.2.9-Linux-x86_64-static.tar.gz
+tar zvxf MEGAHIT-1.2.9-Linux-x86_64-static.tar.gz
+mv MEGAHIT-1.2.9-Linux-x86_64-static/ MEGAHIT/
+
+#download diamond
+wget http://github.com/bbuchfink/diamond/releases/download/v2.0.11/diamond-linux64.tar.gz
+tar xzf diamond-linux64.tar.gz
 
 ## 1. Read QC
 #### Deduplication
 ```python
-while read i; do echo "doing $i"; perl DedupPairs.pl ${i}_fwd.fastq ${i}_rev.fastq ${i}_dd_fwd.fastq.gz ${i}_dd_rev.fastq.gz; done < samp_list.txt;
+while read i; 
+    do echo "doing $i";
+    echo "rename files to standart";
+    cp ${i}_R1_*.gz ${i}_fwd.fq.gz;
+    cp ${i}_R2_*.gz ${i}_rev.fq.gz;
+    ~/bbmap/dedupe.sh in1=${i}_fwd.fq.gz in2=${i}_rev.fq.gz out=${i}_BBDD_IL.fq.gz 1>${i}_dedup.log 2>&1;
+    rm ${i}_fwd.fq.gz;
+    rm ${i}_rev.fq.gz;
+done < samp_list.txt
 ```
 
-#### Adapter removal
+#### Read QC
 ```python
-while read i; do echo "doing $i"; TrimmomaticPE -threads 40 -summary ${i}_trim.log ${i}_dd_fwd.fastq.gz ${i}_dd_rev.fastq.gz ${i}_ddtr_fwd.fastq.gz ${i}_ddtr_unpaired_fwd.fastq.gz ${i}_ddtr_rev.fastq.gz ${i}_ddtr_unpaired_rev.fastq.gz ILLUMINACLIP:teal_adapters.fa:2:30:10:1:true SLIDINGWINDOW:4:15 MINLEN:50; done < samp_list.txt;
-```
-
-#### PhiX - human - spike-in removal
-```python
-while read i; do echo "doing $i"; bbmap.sh in1=${i}_ddtr_fwd.fastq.gz in2=${i}_ddtr_rev.fastq.gz outu1=${i}_ddtrnh_fwd.fastq.gz outu2=${i}_ddtrnh_rev.fastq.gz t=20 ref=contaminants.fa.gz path=CONTAM_REF 1>${i}_contrem.txt 2>&1; done < samp_list.txt;
-```
-
-#### Low entropy removal
-```python
-while read i; do echo "doing $i"; perl RemovePolyPairs.pl ${i}_ddtrnh_fwd.fastq.gz ${i}_ddtrnh_rev.fastq.gz 50 ${i}_ddtrnhnp_fwd.fastq.gz ${i}_ddtrnhnp_rev.fastq.gz; done < sample_list.txt
+mkdir READS;
+while read i; 
+    do echo "doing $i trim";
+    ~/bbmap/bbduk.sh -Xmx1g in=${i}_BBDD_IL.fq.gz out1=${i}_ddtr_fwd.fq.gz out2=${i}_ddtr_rev.fq.gz t=20 minlen=50 qtrim=rl trimq=15 ref=adapters.fa path=./adapt/ ktrim=r k=23 mink=11 hdist=1 1>${i}_trim.log 2>&1;
+    echo "doing $i spikeinrem";
+    ~/bbmap/bbduk.sh -Xmx1g in1=${i}_ddtr_fwd.fq.gz in2=${i}_ddtr_rev.fq.gz outu1=${i}_dcon_fwd.fastq.gz outu2=${i}_dcon_rev.fastq.gz t=20 ref=spike-ins.fa k=31 hdist=1 1>${i}_dcon.log 2>&1;
+    echo "doing $i remhost";
+    ~/bbmap/bbmap.sh in1=${i}_dcon_fwd.fastq.gz in2=${i}_dcon_rev.fastq.gz outu1=${i}_nh_fwd.fastq.gz outu2=${i}_nh_rev.fastq.gz t=20 fast=t ref=contaminants.fa.gz path=./host/ 1>${i}_remhst.log 2>&1;
+    perl RemovePolyPairs.pl ${i}_nh_fwd.fastq.gz ${i}_nh_rev.fastq.gz 50 ./READS/${i}_clean_fwd.fastq.gz ./READS/${i}_clean_rev.fastq.gz;
+    rm ${i}_BBDD_IL.fq.gz;
+    rm ${i}_ddtr_fwd.fq.gz;
+    rm ${i}_ddtr_fwd.fq.gz;
+    rm ${i}_dcon_fwd.fastq.gz;
+    rm ${i}_dcon_rev.fastq.gz;
+done < samp_list.txt
 ```
 
 <br>
@@ -34,44 +65,38 @@ while read i; do echo "doing $i"; perl RemovePolyPairs.pl ${i}_ddtrnh_fwd.fastq.
 ## 2. Double Read Assembly
 #### Metaspades
 ```python
-while read i; do echo "doing $i"; metaspades -t 40 -m 1500 -o MS_${i} -1 ${i}_ddtrnhnp_fwd.fastq.gz -2 ${i}_ddtrnhnp_rev.fastq.gz; done < samp_list.txt
+mkdir ASSEMBLIES;
+cd ASSEMBLIES;
+while read i; 
+    do echo "doing $i"; 
+    ~/SPADES/bin/metaspades.py -t 20 -1 ../READS/${i}_clean_fwd.fastq.gz -2 ../READS/${i}_clean_rev.fastq.gz -o MS_${i};
+    do cp MS_${i}/contigs.fasta MS_${i}_contigs.fa; 
+    rm -r MS_${i}/;
+done < samp_list.txt;
 ```
 
 #### Megahit
 ```python
-while read i; do echo "doing $i"; megahit -t 20 --presets meta-sensitive -1 ${i}_ddtrnhnp_fwd.fastq.gz -2 ${i}_ddtrnhnp_rev.fastq.gz -o MH_${i}; done < samp_list.txt
+while read i; 
+    do echo "doing $i"; 
+    ~/MEGAHIT/bin/megahit -t 20 --presets meta-sensitive -m 0.5 -1 ../READS/${i}_clean_fwd.fastq.gz -2 ../READS/${i}_clean_rev.fastq.gz -o MH_${i}; 
+    cp MH_${i}/final.contigs.fa MH_${i}_contigs.fa;
+    rm -r MH_${i}/;
+done < samp_list.txt;
 ```
 
 #### Merge-Overlap Contigs
 ```python
-while read i; do 
-    echo "doing $i"; 
-
-    #concatenate and clean up contig names:
-    cat MH_${i}/final.contigs.fa MS_${i}/contigs.fasta > ${i}_multi_assembly_contigs.fa;
-
-    #Using BBtools "dedupe" software
-    #first remove containments and duplicates at a high stringency 99.9% ID
-    dedupe.sh in=${i}_multi_assembly_contigs.fa out=${i}_dedup1.fa tuc mid=99.9 minscaf=200 rnc=f ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=t mo=200 numaffixmaps=3 overwrite=t;
-
-    #now run with low stringency (allows <= 10nt indels) and let it correct overlap
-    dedupe.sh in=${i}_dedup1.fa out=${i}_dedup2.fa tuc e=10 rnc=t ngn=t fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=f mo=200 numaffixmaps=3 overwrite=t;
-
-    #now run again rename clusters with corrected and ordered overlaps
-    dedupe.sh in=${i}_dedup2.fa out=${i}_dedup3.fa tuc e=10 rnc=t numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 overwrite=t;
-
-    #now run again without rename and ordered so graph.dot file matches
-    dedupe.sh in=${i}_dedup3.fa out=${i}_dedup4.fa tuc e=10 renameclusters=f numbergraphnodes=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 dot=${i}_graph4.dot overwrite=t;
-
-    #remove unneeded files
-    rm ${i}_dedup1.fa ${i}_dedup2.fa ${i}_dedup3.fa;
-
-    # overlap contigs
-    perl Merge_Contigs.pl ${i};
-
-    #dedupe the output
-    dedupe.sh in=${i}_MERGED_CONTIGS.fa out=${i}_MERGED_CONTIGS_DD.fa tuc mid=99.9 minscaf=200;
-done < samp_list.txt;
+while read i; do  
+    echo "doing $i";     
+    cat MH_${i}_contigs.fa MS_${i}_contigs.fa > ${i}_ma_contigs.fa;    
+    ~/bbmap/dedupe.sh in=${i}_ma_contigs.fa out=${i}_dedup1.fa tuc mid=99 minscaf=200 rnc=f ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=t mo=200 numaffixmaps=3 overwrite=t;
+    ~/bbmap/dedupe.sh in=${i}_dedup1.fa out=${i}_dedup2.fa tuc mid=99 minscaf=200 rnc=t ngn=t fo c pc=t fmj=t rc=t cc=t fcc=t mst=f sort=length absorbcontainment=f mo=200 numaffixmaps=3 overwrite=t;
+    ~/bbmap/dedupe.sh in=${i}_dedup2.fa out=${i}_dedup3.fa tuc mid=99 minscaf=200 rnc=t ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 overwrite=t;
+    ~/bbmap/dedupe.sh in=${i}_dedup3.fa out=${i}_dedup4.fa tuc mid=99 minscaf=200 rnc=f ngn=f fo c pc=t fmj=t rc=t cc=t fcc=t mst=f ordered=t absorbcontainment=f mo=200 numaffixmaps=3 overwrite=t dot=${i}_graph4.dot;
+    perl Merge_ContigsZ.pl ${i} 99;
+    ~/bbmap/dedupe.sh in=${i}_MERGED_CONTIGS.fa out=${i}_MCDD.fa t=20 tuc mid=99 minscaf=200 overwrite=f;
+done < samp_list.txt
 ```
 
 #### Contig Alignment and Correction
@@ -82,14 +107,14 @@ while read i; do
     echo "doing $i"; 
     
     # ALIGN READS 1 #
-    bbmap.sh ref=${i}_MERGED_CONTIGS_DD.fa path=${i} t=40 ambig=rand cigar=f maxindel=100 pairlen=600 idfilter=0.999 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=${i}_ddtrnh_fwd.fastq in2=${i}_ddtrnh_rev.fastq out=${i}_MERGED_CONTIGS_DD.sam;
-    samtools view -bShu ${i}_MERGED_CONTIGS_DD.sam | samtools sort -m 97G -@ 3 - ${i}_MERGED_CONTIGS_DD_sorted; 
-    samtools index ${i}_MERGED_CONTIGS_DD_sorted.bam;
-    rm ${i}_MERGED_CONTIGS_DD.sam;
+    bbmap.sh ref=${i}_MCDD.fa path=${i} t=20 ambig=rand cigar=f maxindel=100 pairlen=600 idfilter=0.999 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=../../../READS/${i}_clean_fwd.fastq.gz in2=../../../READS/${i}_clean_rev.fastq.gz out=${i}_MCDDvREADS.sam;
+    samtools view -bShu ${i}_MCDDvREADS.sam | samtools sort -m 97G -@ 3 - ${i}_MCDDvREADS_sorted; 
+    samtools index ${i}_MCDDvREADS_sorted.bam;
+    rm ${i}_MCDDvREADS.sam;
 
     # RUN MEC #
-    python mec.py -bam ${i}_MERGED_CONTIGS_DD_sorted.bam -i ${i}_MERGED_CONTIGS_DD.fa -o ${i}_MERGED_CONTIGS_COR.fasta;
-    rm ${i}_MERGED_CONTIGS_DD_sorted.bam;
+    python mec.py -bam ${i}_MCDDvREADS_sorted.bam -i ../../${i}_MCDD.fa -o ../../${i}_MCDD_COR.fa;
+    rm ${i}_MCDDvREADS_sorted.bam;
 done < samp_list.txt;
 ```
 
@@ -99,7 +124,7 @@ done < samp_list.txt;
 #### Gene prediction
 ```python
 while read i; do echo "doing $i"; 
-    prodigal -p meta -i ${i}_MERGED_CONTIGS_COR.fasta -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; 
+    prodigal -p meta -i ${i}_MCDD_COR.fasta -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; 
     comics bbmap t=20 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=../${i}_dd_fwd.fastq.gz in2=../${i}_dd_rev.fastq.gz rpkm=${i}_READSvsGENES.rpkm 1>>${i}_readmapping.log 2>&1;
     comics bbmap t=20 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t 32bit=t ref=${i}_MERGED_CONTIGS_COR.fasta path=${i} in1=../${i}_dd_fwd.fastq.gz in2=../${i}_dd_rev.fastq.gz outm=${i}_READSvsCONTIGS.sam rpkm=${i}_READSvsCONTIGS.rpkm 1>>${i}_readmapping.log 2>&1;
 #COMPRESS SAM FILE FOR LATER RE-ASSEMBLY
@@ -107,32 +132,26 @@ while read i; do echo "doing $i";
 done < samp_list.txt;
 ```
 
-#### Gene annotation
+#### Gene Prediction and Abundance
 ```python
+cd ../../../;
+mkdir GENES;
+mkdir ../GENES/;
+cd ../GENES/;
 while read i; do echo "doing $i"; 
-    comics diamond blastx -d /geomicro/data2/tealfurn/URDB/UNIPROT/uniref100.dmnd -q ${i}_GENES.fna -o ${i}_GENES.m8 --query-cover 50 --top 0.5 --threads 20 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
-    grep -oP "^\S+" ${i}_GENES.m8 | sort -u >> ALL_GENES_LIST.txt; 
+    comics prodigal -p meta -i ../ASSEMBLIES/${i}_MCDD.fa -a ${i}_PROTEINS.faa -d ${i}_GENES.fna;
+    ~/bbmap/bbmap.sh t=10 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=../READS/${i}_clean_fwd.fastq.gz in2=../READS/${i}_clean_rev.fastq.gz path=${i} ref=${i}_GENES.fna rpkm=${i}_READSvsGENES.rpkm 1>>${i}_readmapping.log 2>&1;
+    ~/bbmap/bbmap.sh t=10 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t in1=../READS/${i}_clean_fwd.fastq.gz in2=../READS/${i}_clean_rev.fastq.gz path=${i} ref=../ASSEMBLIES/${i}_MCDD.fa rpkm=${i}_READSvsCONTIGS.rpkm 32bit=t outm=${i}_READSvsCONTIGS.sam 1>>${i}_readmapping.log 2>&1;
+    gzip ${i}_READSvsCONTIGS.sam;
 done < samp_list.txt;
-
-#GET GENE INFO FROM URDB
-#** I just create a single GENE_LIST for all my samples as a subset from my universal database, so I don't have dozens of HUGE gene info files.
-#If you have different projects/sample types, you of course can just rename ALL_GENES_LIST.txt to whatever suits each type.
-while read i; do echo "doing $i"; grep -oP "CLID.\d+" ${i}_GENES.m8 | sort -u >> ALL_GENES_LIST.txt; done < samp_list.txt;
-sort -u ALL_GENES_LIST.txt > tmp.txt; 
-mv tmp.txt ALL_GENES_LIST.txt;
-zcat URDB_MAY_2019.txt.gz | awk 'NR==FNR {a[$1]++; next} $1 in a' ALL_GENES_LIST.txt - > ALL_GENES_INFO.txt;
-awk -F'\t' '{print ">"$1"\n"$24}' ALL_GENES_INFO.txt > ALL_GENE_INFO.fasta;
-
-# ALIGN READS TO GENES AND CONTIGS (quantitative - use unmodified reads)
-while read i; do echo "doing $i"; 
-
-    bbmap.sh t=20 ambig=all cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq rpkm=${i}_READSvsGENES.rpkm;
-
-    bbmap.sh t=20 ambig=all 32bit=t cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_MERGED_CONTIGS_COR.fa path=${i} in1=${i}_fwd.fastq in2=${i}_rev.fastq outm=${i}_READSvsCONTIGS.sam rpkm=${i}_READSvsCONTIGS.rpkm;
-
-done < samp_list.txt
 ```
 
 
+# GENE ANNOTATION
+```python
+while read i; do echo "doing $i"; 
+    ~/diamond blastp -d /geomicro/data2/tealfurn/URDB/UNIPROT/UNIREF100_SEP_2021.dmnd -q ${i}_PROTEINS.faa -o ${i}_PROTS.m8 --un ${i}_PROTS_NA.faa --query-cover 50 --top 0.5 --threads 10 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
+done < samp_list.txt;
+```
 
 
