@@ -38,7 +38,9 @@ done < samp_list.txt;
 ```
 #### Combine all the metagenome data - Annotate the Contigs
 Download the script [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/AnnotateContigs.pl)
-This script takes all those bbmap read alignments and diamond alignments and all the annotations from the Universal Reference databases and outputs:
+This script takes all those bbmap read alignments and diamond alignments and all the annotations from the Universal Reference databases and 
+
+## 8. Primary Analysis Outputs:
 1. **sample_CONTIG_GENE_INFO_[month]_[year].txt** - all the gene/contig functional and taxonomic assignments, RPKM, length, complete/not proteins...etc
 2. **sample_COMMUNITY_PHYLOGENY_[month]_[year].cyto** - the community structure, designed to be graphed in Cytoscape
 3. **sample_COMMUNITY_FUNCTIONS_[month]_[year].txt** - all the community function ids with their gene counts, sum gene RPKMs, organism LCA...etc
