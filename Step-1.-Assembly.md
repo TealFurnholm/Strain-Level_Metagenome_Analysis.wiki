@@ -119,7 +119,7 @@ while read i; do
 done < samp_list.txt
 ```
 
-## 5. Contig Alignment and Correction
+## 5. Contig Correction
 ```
 git clone https://github.com/bioinfomaticsCSU/MEC.git
 cd MEC/src
