@@ -1,13 +1,13 @@
 # Metagenome Pipeline
 If you are looking for a publication for reassurance that I'm not leading you astray, this pipeline is very similar to ATLAS: https://link.springer.com/article/10.1186/s12859-020-03585-4. The difference include: 
-1. I use both Metaspades and Megahit (not either/or) then merge-overlap the contigs, see [metagenome assembly](https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline/wiki/1.-Assembly). 
-2. I've also simplified-combined the community function & taxonomy analysis using my special Universal Database and in house perl/R scripts, and 
+1. I use both Metaspades and Megahit (not either/or) then merge-overlap the contigs. 
+2. I've also simplified-combined the community function & taxonomy analysis using my special Universal Database and in house perl/R scripts 
 3. I have a different binning process - including novel binning software and using re-assembly/re-binning to get more complete/clean bins
-#### * All of the perl scripts and ancillary files are found here:  https://github.com/TealFurnholm/Teals_Strain-Level_Metagenome_Pipeline
-#### ** I personally prefer not to have it all just going in a single big loop, but you can combine all the individual steps into a single while loop and "set it and forget it".
-<br>
+
 
 # DOWNLOAD TOOLS
+These are just **EXAMPLES** of how you download, the versions below will likely be out of date soon! Go to the actual project sites and get the latest versions of each of these.
+
 #download bbtools
 ```python
 cd ~
@@ -49,15 +49,28 @@ while read i;
 done < samp_list.txt
 ```
 
-#### Read QC
+#### Remove contaminant reads
+These scripts remove reads that will cause a poor assembly.<br>
+Download the spike-in sequences [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/spike-ins.fa).<br>
+Download the perl script [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/RemovePolyPairs.pl).<br>
+
+Remove human contamination -- *even if an environmental sample!!*
+ - human contamination is widespread and causes lots of false-positives
+ - if you have another host (eg mouse-gut) download its genome, make sure its gzipped, and concatenate to the contaminants fasta (see below)
+    - ``` cat other_genome.gz >> contaminants.fa.gz```
+
+If you want to assemble a human genome later, grab your human sequences by adding outu=${i}_human_reads.fa.gz to the contaminant removal step below, assemble using any of the many existing pipelines, [example](https://www.nature.com/articles/s41587-020-00747-w).
+
 ```python
 mkdir READS;
+wget -O contaminants.fa.gz http://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_38/GRCh38.p13.genome.fa.gz;
+#cat other_host_genome.gz >> contaminants.fa.gz
 while read i; 
-    do echo "doing $i trim";
-    ~/bbmap/bbduk.sh -Xmx1g in=${i}_BBDD_IL.fq.gz out1=${i}_ddtr_fwd.fq.gz out2=${i}_ddtr_rev.fq.gz t=20 minlen=50 qtrim=rl trimq=15 ref=adapters.fa path=./adapt/ ktrim=r k=23 mink=11 hdist=1 1>${i}_trim.log 2>&1;
-    echo "doing $i spikeinrem";
-    ~/bbmap/bbduk.sh -Xmx1g in1=${i}_ddtr_fwd.fq.gz in2=${i}_ddtr_rev.fq.gz outu1=${i}_dcon_fwd.fastq.gz outu2=${i}_dcon_rev.fastq.gz t=20 ref=spike-ins.fa k=31 hdist=1 1>${i}_dcon.log 2>&1;
-    echo "doing $i remhost";
+    do echo "doing $i trim reads";
+    ~/bbmap/bbduk.sh -Xmx1g in=${i}_BBDD_IL.fq.gz out1=${i}_ddtr_fwd.fq.gz out2=${i}_ddtr_rev.fq.gz t=20 minlen=50 qtrim=rl trimq=15 ref=~/bbmap/resources/adapters.fa path=./adapt/ ktrim=r k=23 mink=11 hdist=1 1>${i}_trim.log 2>&1;
+    echo "doing $i spike-in removal";
+    ~/bbmap/bbduk.sh -Xmx1g in1=${i}_ddtr_fwd.fq.gz in2=${i}_ddtr_rev.fq.gz outu1=${i}_dcon_fwd.fastq.gz outu2=${i}_dcon_rev.fastq.gz t=20 ref=spike-ins.fa path=./spike/ k=31 hdist=1 1>${i}_dcon.log 2>&1;
+    echo "doing $i remove contaminants";
     ~/bbmap/bbmap.sh in1=${i}_dcon_fwd.fastq.gz in2=${i}_dcon_rev.fastq.gz outu1=${i}_nh_fwd.fastq.gz outu2=${i}_nh_rev.fastq.gz t=20 fast=t ref=contaminants.fa.gz path=./host/ 1>${i}_remhst.log 2>&1;
     perl RemovePolyPairs.pl ${i}_nh_fwd.fastq.gz ${i}_nh_rev.fastq.gz 50 ./READS/${i}_clean_fwd.fastq.gz ./READS/${i}_clean_rev.fastq.gz;
     rm ${i}_BBDD_IL.fq.gz;
@@ -94,6 +107,7 @@ done < samp_list.txt;
 ```
 
 #### Merge-Overlap Contigs
+Obtain the merge-overlap assemblies perl script [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/Merge_Contigs.pl)
 ```python
 while read i; do  
     echo "doing $i";     
@@ -123,23 +137,13 @@ while read i; do
     # RUN MEC #
     python mec.py -bam ${i}_MCDDvREADS_sorted.bam -i ../../${i}_MCDD.fa -o ../../${i}_MCDD_COR.fa;
     rm ${i}_MCDDvREADS_sorted.bam;
+    mv ../../${i}_MCDD_COR.fa ../../${i}_MCDD.fa;
 done < samp_list.txt;
 ```
 
 <br>
 
 ## 3. Assembly Analysis
-#### Gene prediction
-```python
-while read i; do echo "doing $i"; 
-    prodigal -p meta -i ${i}_MCDD_COR.fasta -a ${i}_PROTEINS.faa -d ${i}_GENES.fna; 
-    comics bbmap t=20 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t ref=${i}_GENES.fna path=${i} in1=../${i}_dd_fwd.fastq.gz in2=../${i}_dd_rev.fastq.gz rpkm=${i}_READSvsGENES.rpkm 1>>${i}_readmapping.log 2>&1;
-    comics bbmap t=20 ambig=random cigar=f maxindel=100 pairlen=600 minid=0.999 idtag=t printunmappedcount=t overwrite=t 32bit=t ref=${i}_MERGED_CONTIGS_COR.fasta path=${i} in1=../${i}_dd_fwd.fastq.gz in2=../${i}_dd_rev.fastq.gz outm=${i}_READSvsCONTIGS.sam rpkm=${i}_READSvsCONTIGS.rpkm 1>>${i}_readmapping.log 2>&1;
-#COMPRESS SAM FILE FOR LATER RE-ASSEMBLY
-    gzip ${i}_READSvsCONTIGS.sam;
-done < samp_list.txt;
-```
-
 #### Gene Prediction and Abundance
 ```python
 cd ../../../;
@@ -156,7 +160,7 @@ done < samp_list.txt;
 
 
 # GENE ANNOTATION
-You will need to create the Reference Databases found here:
+You will need to create the Universal Reference Databases found here:
 * https://github.com/TealFurnholm/Universal-Taxonomy-Database
 * https://github.com/TealFurnholm/Universal_Biological_Functions_Database
 * https://github.com/TealFurnholm/Universal_Microbiomics_Alignment_Database
