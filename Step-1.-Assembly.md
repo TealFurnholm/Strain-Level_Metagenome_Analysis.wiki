@@ -4,38 +4,7 @@ This pipeline is based on "single-sample assembly" ( vs. [co-assembly](https://g
 2. I've also simplified-combined the community function & taxonomy analysis using my special Universal Database and in house perl/R scripts 
 3. I have a different binning process - including novel binning software and using re-assembly/re-binning to get more complete/clean bins
 
-
-## 1. DOWNLOAD TOOLS
-These are just **EXAMPLES** of how you download, the versions below will likely be out of date soon! Go to the actual project sites and get the latest versions of each of these.
-
-#### download bbtools
-```python
-cd ~
-wget https://sourceforge.net/projects/bbmap/files/BBMap_38.91.tar.gz;
-tar -zxvf BBMap_38.91.tar.gz;
-```
-
-#### download spades
-```python
-wget https://github.com/ablab/spades/releases/download/v3.15.3/SPAdes-3.15.3-Linux.tar.gz;
-tar -xzf SPAdes-3.15.3-Linux.tar.gz;
-mv SPAdes-3.15.3-Linux/ SPADES/
-```
-
-#### download megahit
-```python
-wget https://github.com/voutcn/megahit/releases/download/v1.2.9/MEGAHIT-1.2.9-Linux-x86_64-static.tar.gz
-tar zvxf MEGAHIT-1.2.9-Linux-x86_64-static.tar.gz
-mv MEGAHIT-1.2.9-Linux-x86_64-static/ MEGAHIT/
-```
-
-#### download diamond
-```python
-wget http://github.com/bbuchfink/diamond/releases/download/v2.0.11/diamond-linux64.tar.gz
-tar xzf diamond-linux64.tar.gz
-```
-
-## 2. Read QC
+## 1. Read QC
 #### Deduplication
 ```python
 while read i; 
@@ -81,7 +50,7 @@ while read i;
 done < samp_list.txt
 ```
 
-## 3. Double Read Assembly
+## 2. Double Read Assembly
 #### Metaspades
 ```python
 mkdir ASSEMBLIES;
@@ -104,7 +73,7 @@ while read i;
 done < samp_list.txt;
 ```
 
-## 4. Merge-Overlap Contigs
+## 3. Merge-Overlap Contigs
 Obtain the merge-overlap assemblies perl script [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/Merge_Contigs.pl)
 ```
 while read i; do  
@@ -119,7 +88,7 @@ while read i; do
 done < samp_list.txt
 ```
 
-## 5. Contig Correction
+## 4. Contig Correction
 ```
 git clone https://github.com/bioinfomaticsCSU/MEC.git
 cd MEC/src
