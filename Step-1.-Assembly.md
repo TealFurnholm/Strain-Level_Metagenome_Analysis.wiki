@@ -108,3 +108,4 @@ while read i; do
 done < samp_list.txt;
 ```
 
+## Now proceed to Gene Annotation and Community Analysis [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/wiki/Step-2.-Gene-Annotation-and-Community-Analysis)
