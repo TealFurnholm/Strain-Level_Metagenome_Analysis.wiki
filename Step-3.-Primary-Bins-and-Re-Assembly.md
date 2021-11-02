@@ -1,4 +1,32 @@
 # Process
+1. Make initial bins - not used for MAGS! need only VERY low contamination bins - using metabat and maxbin
+2. Get reference genomes
+3. Split out long (50K+ nt) unbinned contigs into individual fasta files
+4. Make phylobins - software coming soon!
+5. Cluster LUBCs, phylo bins, MB/MX bins, and references using dREP - specify 99% ANI and checkm contamination threshold < 5%
+6. Get cluster completeness using PhyloBinQC.pl
+7. For near complete/good clusters - map reads to cluster, run metaspades assembly on reads
+8. (optional) re-binning these new assemblies can often get rid of residual contamination
+- The cluster re-assemblies represent as close as you can get to a strain-level assembly. 
+- These many new assemblies can then be treated as bins to be cleaned and annotated as MAGS. I've tested this already, it greatly amplifies the number of high-quality MAGS.
+
+## Initial Binning
+Metabat seems to give mixed performance depending on sample composition - but the below settings seem to give the fewest contaminated and highest sum completeness. 
+```
+while read i; do echo "doing $i"; 
+    #metabat
+    awk -F'\t' '{print $1"\t"$2"\t"$6"\t"$6"\t"$6"\t"}' ${i}_READSvsCONTIGS.rpkm > ${i}_MB_abund.txt
+    comics metabat2 --maxP=97 --minS=93 --maxEdges=300 -m 1500 -i ${i}_MERGED_CONTIGS_COR.fasta -a ${i}_MB_abund.txt -o ${i}_MB_bins
+    comics metabat2 --maxP=99 --minS=97 --maxEdges=300 -m 1500 -i ${i}_MERGED_CONTIGS_COR.fasta -a ${i}_MB_abund.txt -o ${i}_MB_bins
+    #maxbin
+    awk -F'\t' '{print $1"\t"$6}' ${i}_READSvsCONTIGS.rpkm | grep "CLUSTER" > ${i}_MH_abund.txt
+    perl run_MaxBin.pl -thread 20 -contig ${i}_MERGED_CONTIGS_COR.fasta -abund ${i}_MB_abund.txt -out ${i}_MH_bins
+done < samp_list.txt;
+```
+
+
+### ! Under Development - ignore
+
 > Make Bins:
 1. Align reads to contigs -> .sam output + samtools -> read coverage
 2. MetaBat1: for single-sample binning, settings modified to produce low-to-no strain heterogeneity
