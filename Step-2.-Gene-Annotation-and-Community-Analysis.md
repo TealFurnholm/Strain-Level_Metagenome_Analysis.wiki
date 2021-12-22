@@ -37,8 +37,10 @@ while read i; do echo "doing $i";
 done < samp_list.txt;
 ```
 #### Combine all the metagenome data - Annotate the Contigs
-Download the script [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/AnnotateContigs.pl)
-This script takes all those bbmap read alignments and diamond alignments and all the annotations from the Universal Reference databases and 
+Download the AnnotateContigs.pl script [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/AnnotateContigs.pl)
+This script is complicated - doing a ton of different analyses.
+1. 
+
 
 ## 8. Primary Analysis Outputs:
 1. **sample_CONTIG_GENE_INFO_[month]_[year].txt** - all the gene/contig functional and taxonomic assignments, RPKM, length, complete/not proteins...etc
