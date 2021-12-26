@@ -33,13 +33,13 @@ wget -N https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref100/uniref100
 #NOTE: Rename the -d UNIREF100_xxx to whatever YOUR month & year is !!
 #
 while read i; do echo "doing $i"; 
-    ~/diamond blastp -d UNIREF100_[month]_[year].dmnd -q ${i}_PROTEINS.faa -o ${i}_PROTS.m8 --un ${i}_PROTS_NA.faa --query-cover 50 --top 0.5 --threads 10 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
+    ~/diamond blastx -d /geomicro/data22/teals_pipeline/BOSS/UNIREF100_DEC_2021.dmnd -q ${i}_GENES.fna -o ${i}_GENES.m8 --query-cover 50 --top 0.5 --threads 10 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
 done < samp_list.txt;
 ```
 #### Combine all the metagenome data - Annotate the Contigs
 Download the AnnotateContigs.pl script [here](https://github.com/TealFurnholm/Strain-Level_Metagenome_Analysis/blob/master/AnnotateContigs.pl)
 This script is complicated - doing a ton of different analyses.
-1. 
+
 
 
 ## 8. Primary Analysis Outputs:
